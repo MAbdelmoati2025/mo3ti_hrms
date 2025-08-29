@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login Red/Blue Focus</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide-react.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+    const { Mail, Lock, Eye, EyeOff } = lucideReact;
+
+    const LoginPage = () => {
+      const [email, setEmail] = useState("");
+      const [password, setPassword] = useState("");
+      const [showPassword, setShowPassword] = useState(false);
+
+      const styles = {
+        container: {
+          width: "100vw",
+          height: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          background: "linear-gradient(135deg,#0b1530,#0d1b3a)",
+          fontFamily: "Arial, sans-serif",
+        },
+        card: {
+          background: "rgba(255,255,255,0.08)",
+          padding: "32px",
+          borderRadius: "20px",
+          backdropFilter: "blur(20px)",
+          width: "100%",
+          maxWidth: "400px",
+          boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
+        },
+        fieldGroup: { marginBottom: "20px", position: "relative" },
+        label: { color: "#fff", marginBottom: "8px", display: "block" },
+        input: {
+          width: "100%",
+          padding: "12px 40px 12px 44px",
+          borderRadius: "12px",
+          border: "1px solid rgba(255,255,255,0.2)",
+          background: "rgba(255,255,255,0.1)",
+          color: "#fff",
+          fontSize: "16px",
+          outline: "none",
+          transition: "all 0.3s ease",
+        },
+        inputIcon: {
+          position: "absolute",
+          left: "12px",
+          top: "50%",
+          transform: "translateY(-50%)",
+          color: "#9ca3af",
+        },
+        showBtn: {
+          position: "absolute",
+          right: "12px",
+          top: "50%",
+          transform: "translateY(-50%)",
+          background: "none",
+          border: "none",
+          color: "#9ca3af",
+          cursor: "pointer",
+        },
+        submit: {
+          width: "100%",
+          padding: "12px",
+          borderRadius: "12px",
+          background: "linear-gradient(135deg,#3b82f6,#6366f1)",
+          color: "#fff",
+          fontSize: "16px",
+          fontWeight: "600",
+          border: "none",
+          cursor: "pointer",
+          marginTop: "10px",
+        }
+      };
+
+      return (
+        <div style={styles.container}>
+          <div style={styles.card}>
+            <div style={styles.fieldGroup}>
+              <label style={styles.label}>Email</label>
+              <Mail style={styles.inputIcon} size={20}/>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email"
+                style={styles.input}
+                onFocus={(e) => {
+                  e.target.style.boxShadow = "0 0 12px rgba(239,68,68,0.8)";
+                  e.target.style.border = "1px solid rgba(239,68,68,0.6)";
+                }}
+                onBlur={(e) => {
+                  e.target.style.boxShadow = "none";
+                  e.target.style.border = "1px solid rgba(255,255,255,0.2)";
+                }}
+              />
+            </div>
+
+            <div style={styles.fieldGroup}>
+              <label style={styles.label}>Password</label>
+              <Lock style={styles.inputIcon} size={20}/>
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                style={styles.input}
+                onFocus={(e) => {
+                  e.target.style.boxShadow = "0 0 12px rgba(37,99,235,0.9)";
+                  e.target.style.border = "1px solid rgba(37,99,235,0.8)";
+                }}
+                onBlur={(e) => {
+                  e.target.style.boxShadow = "none";
+                  e.target.style.border = "1px solid rgba(255,255,255,0.2)";
+                }}
+              />
+              <button
+                type="button"
+                style={styles.showBtn}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={20}/> : <Eye size={20}/>}
+              </button>
+            </div>
+
+            <button style={styles.submit}>Sign In</button>
+          </div>
+        </div>
+      );
+    };
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<LoginPage/>);
+  </script>
+</body>
+</html>

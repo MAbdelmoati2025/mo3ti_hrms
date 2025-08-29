@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Management System - Infinity Business Solutions</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0b1530 0%, #0d1b3a 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        .nav-item {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #3b82f6;
+        }
+        
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.2);
+            border-right: 3px solid #3b82f6;
+            color: #3b82f6;
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .form-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #3b82f6;
+            outline: none;
+        }
+        
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #6366f1);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            transition: all 0.2s ease;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+        }
+        
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 16px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .notification.info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-white">
+    <!-- Notification Container -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar glass-effect">
+        <div class="p-6 border-b border-white border-opacity-10">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl overflow-hidden">
+                  <img src="s5.jpg" alt="Logo" class="w-full h-full object-cover" />
+              </div>
+                <h1 class="text-xl font-bold">Infinity </h1>
+            </div>
+        </div>
+        
+        <nav class="p-4 space-y-2">
+            <div class="nav-item active flex items-center gap-3 p-3 rounded-lg" onclick="showPage('dashboard')">
+                <i class="fas fa-home w-5"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('employees')">
+                <i class="fas fa-users w-5"></i>
+                <span>Employees</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('attendance')">
+                <i class="fas fa-clock w-5"></i>
+                <span>Attendance</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('payroll')">
+                <i class="fas fa-dollar-sign w-5"></i>
+                <span>Payroll</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('departments')">
+                <i class="fas fa-building w-5"></i>
+                <span>Departments</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('holidays')">
+                <i class="fas fa-calendar-alt w-5"></i>
+                <span>Holidays</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('hr-management')">
+                <i class="fas fa-user-tie w-5"></i>
+                <span>HR Management</span>
+            </div>
+            <div class="nav-item flex items-center gap-3 p-3 rounded-lg" onclick="showPage('settings')">
+                <i class="fas fa-cog w-5"></i>
+                <span>Settings</span>
+            </div>
+        </nav>
+        
+        <div class="absolute bottom-4 left-4 right-4">
+            <button onclick="logout()" class="btn-danger w-full flex items-center justify-center gap-2 p-3 rounded-lg text-white font-semibold">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Bar -->
+        <div class="glass-effect p-4 sticky top-0 z-50">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleSidebar()" class="md:hidden text-white p-2 rounded-lg hover:bg-white hover:bg-opacity-10">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="relative">
+                        <input type="text" placeholder="Search..." class="form-input pl-10 pr-4 py-2 rounded-lg w-80">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <button class="p-2 rounded-lg hover:bg-white hover:bg-opacity-10 relative">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <div class="text-right">
+                            <div class="font-semibold">Mohamed A.Abdelmoati</div>
+                            <div class="text-sm text-gray-300">CEO</div>
+                        </div>
+                        <div class="w-10 h-10 rounded-full overflow-hidden">
+                            <img src="s4.png" alt="Profile" class="w-full h-full object-cover" />
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page-section active p-6">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-2">HR Dashboard</h1>
+                <p class="text-gray-300">Welcome back, Mo3ti ! Here's what's happening with your HR operations today.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                        <span class="text-green-400 text-sm font-semibold">+5.2%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">1,247</h3>
+                    <p class="text-gray-300 text-sm">Total Employees</p>
+                </div>
+
+                <div class="stat-card glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-clock text-white text-xl"></i>
+                        </div>
+                        <span class="text-green-400 text-sm font-semibold">+12.3%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">94.8%</h3>
+                    <p class="text-gray-300 text-sm">Attendance Rate</p>
+                </div>
+
+                <div class="stat-card glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-white text-xl"></i>
+                        </div>
+                        <span class="text-red-400 text-sm font-semibold">-2.1%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">₹12.4M</h3>
+                    <p class="text-gray-300 text-sm">Monthly Payroll</p>
+                </div>
+
+                <div class="stat-card glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-building text-white text-xl"></i>
+                        </div>
+                        <span class="text-green-400 text-sm font-semibold">+8.7%</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">15</h3>
+                    <p class="text-gray-300 text-sm">Departments</p>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Attendance Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Department Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="glass-effect p-6 rounded-2xl">
+                <h3 class="text-xl font-semibold mb-4">Recent HR Activities</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4 p-4 bg-white bg-opacity-5 rounded-lg">
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-plus text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold">New Employee Onboarded</h4>
+                            <p class="text-sm text-gray-300">Sarah Ahmed joined the Marketing Department</p>
+                        </div>
+                        <span class="text-sm text-gray-400">2 mins ago</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 p-4 bg-white bg-opacity-5 rounded-lg">
+                        <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check-circle text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold">Payroll Processed</h4>
+                            <p class="text-sm text-gray-300">Monthly payroll for December completed</p>
+                        </div>
+                        <span class="text-sm text-gray-400">1 hour ago</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-4 p-4 bg-white bg-opacity-5 rounded-lg">
+                        <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-white"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold">Leave Request Pending</h4>
+                            <p class="text-sm text-gray-300">3 leave requests awaiting approval</p>
+                        </div>
+                        <span class="text-sm text-gray-400">3 hours ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employees Page -->
+        <div id="employees" class="page-section p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Employee Management</h1>
+                    <p class="text-gray-300">Manage your workforce efficiently</p>
+                </div>
+                <button onclick="openAddEmployeeModal()" class="btn-primary px-6 py-3 rounded-lg text-white font-semibold flex items-center gap-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Employee</span>
+                </button>
+            </div>
+
+            <!-- Employee Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-blue-400 mb-2">1,247</div>
+                    <div class="text-gray-300">Total Employees</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-green-400 mb-2">1,182</div>
+                    <div class="text-gray-300">Active</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-yellow-400 mb-2">45</div>
+                    <div class="text-gray-300">On Leave</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-red-400 mb-2">20</div>
+                    <div class="text-gray-300">Inactive</div>
+                </div>
+            </div>
+
+            <!-- Employee Table -->
+            <div class="glass-effect rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white border-opacity-10">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-semibold">Employee List</h3>
+                        <div class="flex items-center gap-4">
+                            <select class="form-input px-4 py-2 rounded-lg">
+                                <option>All Departments</option>
+                                <option>IT</option>
+                                <option>HR</option>
+                                <option>Marketing</option>
+                                <option>Finance</option>
+                            </select>
+                            <input type="text" placeholder="Search employees..." class="form-input px-4 py-2 rounded-lg w-64">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="w-full">
+                        <thead class="bg-white bg-opacity-5">
+                            <tr>
+                                <th class="text-left p-4 font-semibold">Employee</th>
+                                <th class="text-left p-4 font-semibold">ID</th>
+                                <th class="text-left p-4 font-semibold">Department</th>
+                                <th class="text-left p-4 font-semibold">Position</th>
+                                <th class="text-left p-4 font-semibold">Status</th>
+                                <th class="text-left p-4 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <!-- Employee rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Page -->
+        <div id="attendance" class="page-section p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Attendance Management</h1>
+                    <p class="text-gray-300">Track and manage employee attendance</p>
+                </div>
+                <button onclick="markAttendance()" class="btn-primary px-6 py-3 rounded-lg text-white font-semibold flex items-center gap-2">
+                    <i class="fas fa-clock"></i>
+                    <span>Mark Attendance</span>
+                </button>
+            </div>
+
+            <!-- Attendance Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-check text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">1,182</h3>
+                    <p class="text-gray-300 text-sm">Present Today</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-times text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">65</h3>
+                    <p class="text-gray-300 text-sm">Absent Today</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-clock text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">23</h3>
+                    <p class="text-gray-300 text-sm">Late Arrivals</p>
+                </div>
+
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-home text-white text-xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-1">156</h3>
+                    <p class="text-gray-300 text-sm">Work From Home</p>
+                </div>
+            </div>
+
+            <!-- Attendance Chart -->
+            <div class="glass-effect p-6 rounded-2xl mb-8">
+                <h3 class="text-xl font-semibold mb-4">Weekly Attendance Trend</h3>
+                <div class="chart-container">
+                    <canvas id="weeklyAttendanceChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Today's Attendance -->
+            <div class="glass-effect rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white border-opacity-10">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-semibold">Today's Attendance</h3>
+                        <div class="flex items-center gap-4">
+                            <input type="date" class="form-input px-4 py-2 rounded-lg" id="attendanceDate">
+                            <button class="btn-primary px-4 py-2 rounded-lg">Filter</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="w-full">
+                        <thead class="bg-white bg-opacity-5">
+                            <tr>
+                                <th class="text-left p-4 font-semibold">Employee</th>
+                                <th class="text-left p-4 font-semibold">Check In</th>
+                                <th class="text-left p-4 font-semibold">Check Out</th>
+                                <th class="text-left p-4 font-semibold">Hours Worked</th>
+                                <th class="text-left p-4 font-semibold">Status</th>
+                                <th class="text-left p-4 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceTableBody">
+                            <!-- Attendance rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payroll Page -->
+        <div id="payroll" class="page-section p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Payroll Management</h1>
+                    <p class="text-gray-300">Process and manage employee salaries</p>
+                </div>
+                <button onclick="processPayroll()" class="btn-primary px-6 py-3 rounded-lg text-white font-semibold flex items-center gap-2">
+                    <i class="fas fa-calculator"></i>
+                    <span>Process Payroll</span>
+                </button>
+            </div>
+
+            <!-- Payroll Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="text-3xl font-bold text-green-400 mb-2">₹12.4M</div>
+                    <div class="text-gray-300">Monthly Payroll</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="text-3xl font-bold text-blue-400 mb-2">₹45,650</div>
+                    <div class="text-gray-300">Average Salary</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="text-3xl font-bold text-yellow-400 mb-2">₹2.1M</div>
+                    <div class="text-gray-300">Total Deductions</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl">
+                    <div class="text-3xl font-bold text-purple-400 mb-2">₹1.8M</div>
+                    <div class="text-gray-300">Total Benefits</div>
+                </div>
+            </div>
+
+            <!-- Payroll Chart -->
+            <div class="glass-effect p-6 rounded-2xl mb-8">
+                <h3 class="text-xl font-semibold mb-4">Monthly Payroll Breakdown</h3>
+                <div class="chart-container">
+                    <canvas id="payrollChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Payroll Table -->
+            <div class="glass-effect rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white border-opacity-10">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-semibold">Employee Payroll</h3>
+                        <div class="flex items-center gap-4">
+                            <select class="form-input px-4 py-2 rounded-lg">
+                                <option>December 2023</option>
+                                <option>November 2023</option>
+                                <option>October 2023</option>
+                            </select>
+                            <button class="btn-primary px-4 py-2 rounded-lg flex items-center gap-2">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="w-full">
+                        <thead class="bg-white bg-opacity-5">
+                            <tr>
+                                <th class="text-left p-4 font-semibold">Employee</th>
+                                <th class="text-left p-4 font-semibold">Basic Salary</th>
+                                <th class="text-left p-4 font-semibold">Allowances</th>
+                                <th class="text-left p-4 font-semibold">Deductions</th>
+                                <th class="text-left p-4 font-semibold">Net Pay</th>
+                                <th class="text-left p-4 font-semibold">Status</th>
+                                <th class="text-left p-4 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollTableBody">
+                            <!-- Payroll rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Departments Page -->
+        <div id="departments" class="page-section p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Department Management</h1>
+                    <p class="text-gray-300">Organize and manage company departments</p>
+                </div>
+                <button onclick="openAddDepartmentModal()" class="btn-primary px-6 py-3 rounded-lg text-white font-semibold flex items-center gap-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Department</span>
+                </button>
+            </div>
+
+            <!-- Department Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" id="departmentGrid">
+                <!-- Department cards will be populated by JavaScript -->
+            </div>
+
+            <!-- Department Details -->
+            <div class="glass-effect rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white border-opacity-10">
+                    <h3 class="text-xl font-semibold">Department Overview</h3>
+                </div>
+                
+                <div class="table-container">
+                    <table class="w-full">
+                        <thead class="bg-white bg-opacity-5">
+                            <tr>
+                                <th class="text-left p-4 font-semibold">Department</th>
+                                <th class="text-left p-4 font-semibold">Head</th>
+                                <th class="text-left p-4 font-semibold">Employees</th>
+                                <th class="text-left p-4 font-semibold">Budget</th>
+                                <th class="text-left p-4 font-semibold">Status</th>
+                                <th class="text-left p-4 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="departmentTableBody">
+                            <!-- Department rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Holidays Page -->
+        <div id="holidays" class="page-section p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Holiday Management</h1>
+                    <p class="text-gray-300">Manage company holidays and leave policies</p>
+                </div>
+                <button onclick="openAddHolidayModal()" class="btn-primary px-6 py-3 rounded-lg text-white font-semibold flex items-center gap-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add Holiday</span>
+                </button>
+            </div>
+
+            <!-- Holiday Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-blue-400 mb-2">24</div>
+                    <div class="text-gray-300">Total Holidays</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-green-400 mb-2">8</div>
+                    <div class="text-gray-300">Remaining</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-yellow-400 mb-2">156</div>
+                    <div class="text-gray-300">Leave Requests</div>
+                </div>
+                <div class="glass-effect p-6 rounded-2xl text-center">
+                    <div class="text-3xl font-bold text-red-400 mb-2">12</div>
+                    <div class="text-gray-300">Pending Approvals</div>
+                </div>
+            </div>
+
+            <!-- Holiday Calendar View -->
+            <div class="glass-effect p-6 rounded-2xl mb-8">
+                <h3 class="text-xl font-semibold mb-4">Holiday Calendar 2024</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" id="holidayCalendar">
+                    <!-- Holiday calendar will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <!-- Holiday List -->
+            <div class="glass-effect rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white border-opacity-10">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-semibold">Holiday List</h3>
+                        <div class="flex items-center gap-4">
+                            <select class="form-input px-4 py-2 rounded-lg">
+                                <option>2024</option>
+                                <option>2023</option>
+                            </select>
+                            <input type="text" placeholder="Search holidays..." class="form-input px-4 py-2 rounded-lg w-64">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table class="w-full">
+                        <thead class="bg-white bg-opacity-5">
+                            <tr>
+                                <th class="text-left p-4 font-semibold">Holiday Name</th>
+                                <th class="text-left p-4 font-semibold">Date</th>
+                                <th class="text-left p-4 font-semibold">Type</th>
+                                <th class="text-left p-4 font-semibold">Description</th>
+                                <th class="text-left p-4 font-semibold">Status</th>
+                                <th class="text-left p-4 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holidayTableBody">
+                            <!-- Holiday rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- HR Management Page -->
+        <div id="hr-management" class="page-section p-6">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">HR Management</h1>
+                    <p class="text-gray-300">Advanced HR operations and analytics</p>
+                </div>
+                <button onclick="openAddHRModal()" class="btn-primary px-6 py-3 rounded-lg text-white font-semibold flex items-center gap-2">
+                    <i class="fas fa-plus"></i>
+                    <span>Add HR Manager</span>
+                </button>
+            </div>
+
+            <!-- HR Dashboard -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Performance Metrics -->
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Performance Metrics</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span>Employee Satisfaction</span>
+                            <div class="flex items-center gap-2">
+                                <div class="w-32 h-2 bg-gray-600 rounded-full">
+                                    <div class="w-28 h-2 bg-green-500 rounded-full"></div>
+                                </div>
+                                <span class="text-sm">87%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Retention Rate</span>
+                            <div class="flex items-center gap-2">
+                                <div class="w-32 h-2 bg-gray-600 rounded-full">
+                                    <div class="w-30 h-2 bg-blue-500 rounded-full"></div>
+                                </div>
+                                <span class="text-sm">93%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Training Completion</span>
+                            <div class="flex items-center gap-2">
+                                <div class="w-32 h-2 bg-gray-600 rounded-full">
+                                    <div class="w-24 h-2 bg-yellow-500 rounded-full"></div>
+                                </div>
+                                <span class="text-sm">76%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button class="p-4 bg-blue-500 bg-opacity-20 rounded-lg text-center hover:bg-opacity-30 transition-all">
+                            <i class="fas fa-user-plus text-2xl mb-2 text-blue-400"></i>
+                            <div class="text-sm">Recruit</div>
+                        </button>
+                        <button class="p-4 bg-green-500 bg-opacity-20 rounded-lg text-center hover:bg-opacity-30 transition-all">
+                            <i class="fas fa-chart-line text-2xl mb-2 text-green-400"></i>
+                            <div class="text-sm">Analytics</div>
+                        </button>
+                        <button class="p-4 bg-purple-500 bg-opacity-20 rounded-lg text-center hover:bg-opacity-30 transition-all">
+                            <i class="fas fa-graduation-cap text-2xl mb-2 text-purple-400"></i>
+                            <div class="text-sm">Training</div>
+                        </button>
+                        <button class="p-4 bg-orange-500 bg-opacity-20 rounded-lg text-center hover:bg-opacity-30 transition-all">
+                            <i class="fas fa-cogs text-2xl mb-2 text-orange-400"></i>
+                            <div class="text-sm">Policies</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HR Team -->
+            <div class="glass-effect rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white border-opacity-10">
+                    <h3 class="text-xl font-semibold">HR Team</h3>
+                </div>
+                
+                <div class="table-container">
+                    <table class="w-full">
+                        <thead class="bg-white bg-opacity-5">
+                            <tr>
+                                <th class="text-left p-4 font-semibold">HR Manager</th>
+                                <th class="text-left p-4 font-semibold">Role</th>
+                                <th class="text-left p-4 font-semibold">Department</th>
+                                <th class="text-left p-4 font-semibold">Experience</th>
+                                <th class="text-left p-4 font-semibold">Contact</th>
+                                <th class="text-left p-4 font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hrTeamTableBody">
+                            <!-- HR team rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settings" class="page-section p-6">
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-2">System Settings</h1>
+                <p class="text-gray-300">Configure your HR system preferences</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- General Settings -->
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-6">General Settings</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Company Name</label>
+                            <input type="text" value="Infinity Business Solutions" class="form-input w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Currency</label>
+                            <select class="form-input w-full px-4 py-2 rounded-lg">
+                                <option>Indian Rupee (₹)</option>
+                                <option>US Dollar ($)</option>
+                                <option>Euro (€)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Timezone</label>
+                            <select class="form-input w-full px-4 py-2 rounded-lg">
+                                <option>Asia/Kolkata (IST)</option>
+                                <option>America/New_York (EST)</option>
+                                <option>Europe/London (GMT)</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary w-full py-2 rounded-lg">Save Changes</button>
+                    </div>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-6">Notification Settings</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span>Email Notifications</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>SMS Notifications</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer">
+                                <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Push Notifications</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-6">Security Settings</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Current Password</label>
+                            <input type="password" class="form-input w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">New Password</label>
+                            <input type="password" class="form-input w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Confirm Password</label>
+                            <input type="password" class="form-input w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <button class="btn-primary w-full py-2 rounded-lg">Update Password</button>
+                    </div>
+                </div>
+
+                <!-- System Preferences -->
+                <div class="glass-effect p-6 rounded-2xl">
+                    <h3 class="text-xl font-semibold mb-6">System Preferences</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span>Dark Mode</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Auto Backup</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked>
+                                <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                            </label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Language</label>
+                            <select class="form-input w-full px-4 py-2 rounded-lg">
+                                <option>English</option>
+                                <option>Arabic</option>
+                                <option>Hindi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Employee Modal -->
+    <div id="addEmployeeModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="glass-effect p-8 rounded-2xl w-full max-w-2xl mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Add New Employee</h2>
+                <button onclick="closeModal('addEmployeeModal')" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">First Name</label>
+                    <input type="text" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Last Name</label>
+                    <input type="text" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Phone</label>
+                    <input type="tel" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Department</label>
+                    <select class="form-input w-full px-4 py-2 rounded-lg">
+                        <option>IT</option>
+                        <option>HR</option>
+                        <option>Marketing</option>
+                        <option>Finance</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Position</label>
+                    <input type="text" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Salary</label>
+                    <input type="number" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Join Date</label>
+                    <input type="date" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                
+                <div class="col-span-2 flex gap-4 mt-6">
+                    <button type="button" onclick="closeModal('addEmployeeModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary flex-1 px-6 py-3 rounded-lg">
+                        Add Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Department Modal -->
+    <div id="addDepartmentModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="glass-effect p-8 rounded-2xl w-full max-w-lg mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Add New Department</h2>
+                <button onclick="closeModal('addDepartmentModal')" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Department Name</label>
+                    <input type="text" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Department Head</label>
+                    <select class="form-input w-full px-4 py-2 rounded-lg">
+                        <option>Select Employee</option>
+                        <option>Ahmed Mohamed</option>
+                        <option>Sarah Ahmed</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Budget</label>
+                    <input type="number" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <textarea class="form-input w-full px-4 py-2 rounded-lg h-24 resize-none"></textarea>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button type="button" onclick="closeModal('addDepartmentModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary flex-1 px-6 py-3 rounded-lg">
+                        Add Department
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Holiday Modal -->
+    <div id="addHolidayModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="glass-effect p-8 rounded-2xl w-full max-w-lg mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Add New Holiday</h2>
+                <button onclick="closeModal('addHolidayModal')" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Holiday Name</label>
+                    <input type="text" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Date</label>
+                    <input type="date" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Type</label>
+                    <select class="form-input w-full px-4 py-2 rounded-lg">
+                        <option>Public Holiday</option>
+                        <option>Company Holiday</option>
+                        <option>Optional Holiday</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Description</label>
+                    <textarea class="form-input w-full px-4 py-2 rounded-lg h-24 resize-none"></textarea>
+                </div>
+                
+                <div class="flex gap-4 mt-6">
+                    <button type="button" onclick="closeModal('addHolidayModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary flex-1 px-6 py-3 rounded-lg">
+                        Add Holiday
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add HR Modal -->
+    <div id="addHRModal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden items-center justify-center">
+        <div class="glass-effect p-8 rounded-2xl w-full max-w-2xl mx-4">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold">Add HR Manager</h2>
+                <button onclick="closeModal('addHRModal')" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Full Name</label>
+                    <input type="text" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Email</label>
+                    <input type="email" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Phone</label>
+                    <input type="tel" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Role</label>
+                    <select class="form-input w-full px-4 py-2 rounded-lg">
+                        <option>HR Manager</option>
+                        <option>HR Director</option>
+                        <option>HR Specialist</option>
+                        <option>Recruiter</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Department</label>
+                    <select class="form-input w-full px-4 py-2 rounded-lg">
+                        <option>Human Resources</option>
+                        <option>Talent Acquisition</option>
+                        <option>Employee Relations</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2">Experience (Years)</label>
+                    <input type="number" class="form-input w-full px-4 py-2 rounded-lg">
+                </div>
+                
+                <div class="col-span-2 flex gap-4 mt-6">
+                    <button type="button" onclick="closeModal('addHRModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary flex-1 px-6 py-3 rounded-lg">
+                        Add HR Manager
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Sample Data
+        const employees = [
+            { id: 'EMP001', name: 'Ahmed Mohamed', department: 'IT', position: 'Senior Developer', status: 'Active', email: 'ahmed@company.com', salary: 75000 },
+            { id: 'EMP002', name: 'Sarah Ahmed', department: 'Marketing', position: 'Marketing Manager', status: 'Active', email: 'sarah@company.com', salary: 65000 },
+            { id: 'EMP003', name: 'Mohamed Ali', department: 'HR', position: 'HR Specialist', status: 'Active', email: 'mohamed@company.com', salary: 55000 },
+            { id: 'EMP004', name: 'Fatima Hassan', department: 'Finance', position: 'Accountant', status: 'On Leave', email: 'fatima@company.com', salary: 50000 },
+            { id: 'EMP005', name: 'Omar Khaled', department: 'IT', position: 'Junior Developer', status: 'Active', email: 'omar@company.com', salary: 45000 }
+        ];
+
+        const departments = [
+            { name: 'Information Technology', head: 'Ahmed Mohamed', employees: 25, budget: 2500000, status: 'Active' },
+            { name: 'Human Resources', head: 'Mohamed Ali', employees: 8, budget: 800000, status: 'Active' },
+            { name: 'Marketing', head: 'Sarah Ahmed', employees: 15, budget: 1500000, status: 'Active' },
+            { name: 'Finance', head: 'Fatima Hassan', employees: 12, budget: 1200000, status: 'Active' },
+            { name: 'Operations', head: 'Omar Khaled', employees: 20, budget: 2000000, status: 'Active' }
+        ];
+
+        const holidays = [
+            { name: 'New Year\'s Day', date: '2024-01-01', type: 'Public Holiday', description: 'New Year celebration' },
+            { name: 'Republic Day', date: '2024-01-26', type: 'Public Holiday', description: 'Indian Republic Day' },
+            { name: 'Independence Day', date: '2024-08-15', type: 'Public Holiday', description: 'Indian Independence Day' },
+            { name: 'Gandhi Jayanti', date: '2024-10-02', type: 'Public Holiday', description: 'Mahatma Gandhi\'s Birthday' },
+            { name: 'Christmas', date: '2024-12-25', type: 'Public Holiday', description: 'Christmas Day' }
+        ];
+
+        const hrTeam = [
+            { name: 'Ahmed Mohamed', role: 'HR Director', department: 'Human Resources', experience: 8, contact: 'ahmed@company.com' },
+            { name: 'Mohamed Ali', role: 'HR Manager', department: 'Human Resources', experience: 5, contact: 'mohamed@company.com' },
+            { name: 'Amira Mahmoud', role: 'Recruiter', department: 'Talent Acquisition', experience: 3, contact: 'amira@company.com' },
+            { name: 'Hassan Omar', role: 'HR Specialist', department: 'Employee Relations', experience: 4, contact: 'hassan@company.com' }
+        ];
+
+        // Navigation Functions
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Initialize page-specific content
+            if (pageId === 'employees') {
+                populateEmployeeTable();
+            } else if (pageId === 'departments') {
+                populateDepartmentTable();
+                populateDepartmentGrid();
+            } else if (pageId === 'holidays') {
+                populateHolidayTable();
+                populateHolidayCalendar();
+            } else if (pageId === 'hr-management') {
+                populateHRTeamTable();
+            } else if (pageId === 'attendance') {
+                populateAttendanceTable();
+                initWeeklyAttendanceChart();
+            } else if (pageId === 'payroll') {
+                populatePayrollTable();
+                initPayrollChart();
+            } else if (pageId === 'dashboard') {
+                initDashboardCharts();
+            }
+        }
+
+        // Populate Tables
+        function populateEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            tbody.innerHTML = employees.map(emp => `
+                <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                ${emp.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <div>
+                                <div class="font-semibold">${emp.name}</div>
+                                <div class="text-sm text-gray-400">${emp.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4">${emp.id}</td>
+                    <td class="p-4">${emp.department}</td>
+                    <td class="p-4">${emp.position}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${emp.status === 'Active' ? 'bg-green-500 bg-opacity-20 text-green-400' : 'bg-yellow-500 bg-opacity-20 text-yellow-400'}">
+                            ${emp.status}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 bg-red-500 bg-opacity-20 text-red-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateDepartmentTable() {
+            const tbody = document.getElementById('departmentTableBody');
+            tbody.innerHTML = departments.map(dept => `
+                <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-building text-white"></i>
+                            </div>
+                            <span class="font-semibold">${dept.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-4">${dept.head}</td>
+                    <td class="p-4">${dept.employees}</td>
+                    <td class="p-4">₹${dept.budget.toLocaleString()}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-500 bg-opacity-20 text-green-400">
+                            ${dept.status}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 bg-red-500 bg-opacity-20 text-red-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateDepartmentGrid() {
+            const grid = document.getElementById('departmentGrid');
+            grid.innerHTML = departments.map(dept => `
+                <div class="stat-card glass-effect p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-building text-white text-xl"></i>
+                        </div>
+                        <span class="text-sm text-green-400 font-semibold">${dept.employees} employees</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">${dept.name}</h3>
+                    <p class="text-gray-300 text-sm mb-4">Head: ${dept.head}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-2xl font-bold">₹${(dept.budget / 100000).toFixed(1)}L</span>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-500 bg-opacity-20 text-green-400">
+                            Active
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function populateHolidayTable() {
+            const tbody = document.getElementById('holidayTableBody');
+            tbody.innerHTML = holidays.map(holiday => `
+                <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                    <td class="p-4 font-semibold">${holiday.name}</td>
+                    <td class="p-4">${new Date(holiday.date).toLocaleDateString()}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500 bg-opacity-20 text-blue-400">
+                            ${holiday.type}
+                        </span>
+                    </td>
+                    <td class="p-4 text-gray-300">${holiday.description}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-green-500 bg-opacity-20 text-green-400">
+                            Confirmed
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 bg-red-500 bg-opacity-20 text-red-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateHolidayCalendar() {
+            const calendar = document.getElementById('holidayCalendar');
+            calendar.innerHTML = holidays.map(holiday => `
+                <div class="glass-effect p-4 rounded-xl">
+                    <div class="text-lg font-bold mb-2">${holiday.name}</div>
+                    <div class="text-blue-400 text-sm mb-1">${new Date(holiday.date).toLocaleDateString()}</div>
+                    <div class="text-gray-400 text-xs">${holiday.type}</div>
+                </div>
+            `).join('');
+        }
+
+        function populateHRTeamTable() {
+            const tbody = document.getElementById('hrTeamTableBody');
+            tbody.innerHTML = hrTeam.map(hr => `
+                <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                ${hr.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <span class="font-semibold">${hr.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-4">${hr.role}</td>
+                    <td class="p-4">${hr.department}</td>
+                    <td class="p-4">${hr.experience} years</td>
+                    <td class="p-4 text-blue-400">${hr.contact}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="p-2 bg-red-500 bg-opacity-20 text-red-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateAttendanceTable() {
+            const tbody = document.getElementById('attendanceTableBody');
+            const attendanceData = employees.map(emp => ({
+                ...emp,
+                checkIn: '09:' + Math.floor(Math.random() * 30).toString().padStart(2, '0'),
+                checkOut: '17:' + Math.floor(Math.random() * 30 + 30).toString().padStart(2, '0'),
+                hoursWorked: '8:' + Math.floor(Math.random() * 60).toString().padStart(2, '0'),
+                attendanceStatus: Math.random() > 0.1 ? 'Present' : Math.random() > 0.5 ? 'Late' : 'Absent'
+            }));
+
+            tbody.innerHTML = attendanceData.map(att => `
+                <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                ${att.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <span class="font-semibold">${att.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-4">${att.attendanceStatus !== 'Absent' ? att.checkIn : '-'}</td>
+                    <td class="p-4">${att.attendanceStatus !== 'Absent' ? att.checkOut : '-'}</td>
+                    <td class="p-4">${att.attendanceStatus !== 'Absent' ? att.hoursWorked : '-'}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                            att.attendanceStatus === 'Present' ? 'bg-green-500 bg-opacity-20 text-green-400' :
+                            att.attendanceStatus === 'Late' ? 'bg-yellow-500 bg-opacity-20 text-yellow-400' :
+                            'bg-red-500 bg-opacity-20 text-red-400'
+                        }">
+                            ${att.attendanceStatus}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <button class="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populatePayrollTable() {
+            const tbody = document.getElementById('payrollTableBody');
+            const payrollData = employees.map(emp => ({
+                ...emp,
+                basicSalary: emp.salary * 0.7,
+                allowances: emp.salary * 0.3,
+                deductions: emp.salary * 0.1,
+                netPay: emp.salary * 0.9,
+                status: Math.random() > 0.2 ? 'Processed' : 'Pending'
+            }));
+
+            tbody.innerHTML = payrollData.map(pay => `
+                <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-5">
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold">
+                                ${pay.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <span class="font-semibold">${pay.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-4">₹${pay.basicSalary.toLocaleString()}</td>
+                    <td class="p-4">₹${pay.allowances.toLocaleString()}</td>
+                    <td class="p-4">₹${pay.deductions.toLocaleString()}</td>
+                    <td class="p-4 font-semibold">₹${pay.netPay.toLocaleString()}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                            pay.status === 'Processed' ? 'bg-green-500 bg-opacity-20 text-green-400' : 'bg-yellow-500 bg-opacity-20 text-yellow-400'
+                        }">
+                            ${pay.status}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="p-2 bg-blue-500 bg-opacity-20 text-blue-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="p-2 bg-green-500 bg-opacity-20 text-green-400 rounded hover:bg-opacity-30">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Chart Functions
+        function initDashboardCharts() {
+            // Attendance Chart
+            const attendanceCtx = document.getElementById('attendanceChart');
+            if (attendanceCtx) {
+                new Chart(attendanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+                        datasets: [{
+                            label: 'Present',
+                            data: [1180, 1190, 1170, 1200, 1160, 980],
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        }, {
+                            label: 'Absent',
+                            data: [67, 57, 77, 47, 87, 267],
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Department Chart
+            const departmentCtx = document.getElementById('departmentChart');
+            if (departmentCtx) {
+                new Chart(departmentCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: departments.map(d => d.name),
+                        datasets: [{
+                            data: departments.map(d => d.employees),
+                            backgroundColor: [
+                                '#3b82f6',
+                                '#10b981',
+                                '#f59e0b',
+                                '#ef4444',
+                                '#8b5cf6'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initWeeklyAttendanceChart() {
+            const ctx = document.getElementById('weeklyAttendanceChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                        datasets: [{
+                            label: 'Present',
+                            data: [1180, 1190, 1170, 1200, 1160, 980],
+                            backgroundColor: '#10b981'
+                        }, {
+                            label: 'Late',
+                            data: [23, 18, 25, 20, 30, 15],
+                            backgroundColor: '#f59e0b'
+                        }, {
+                            label: 'Absent',
+                            data: [44, 39, 52, 27, 57, 252],
+                            backgroundColor: '#ef4444'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                stacked: true,
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                stacked: true,
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initPayrollChart() {
+            const ctx = document.getElementById('payrollChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Payroll Amount (in Millions)',
+                            data: [11.2, 11.8, 12.1, 11.9, 12.3, 12.0, 12.4, 12.2, 12.6, 12.8, 12.5, 12.4],
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#ffffff'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    color: '#ffffff',
+                                    callback: function(value) {
+                                        return '₹' + value + 'M';
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#ffffff'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Modal Functions
+        function openAddEmployeeModal() {
+            document.getElementById('addEmployeeModal').classList.remove('hidden');
+            document.getElementById('addEmployeeModal').classList.add('flex');
+        }
+
+        function openAddDepartmentModal() {
+            document.getElementById('addDepartmentModal').classList.remove('hidden');
+            document.getElementById('addDepartmentModal').classList.add('flex');
+        }
+
+        function openAddHolidayModal() {
+            document.getElementById('addHolidayModal').classList.remove('hidden');
+            document.getElementById('addHolidayModal').classList.add('flex');
+        }
+
+        function openAddHRModal() {
+            document.getElementById('addHRModal').classList.remove('hidden');
+            document.getElementById('addHRModal').classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.getElementById(modalId).classList.remove('flex');
+        }
+
+        // Utility Functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function markAttendance() {
+            showNotification('Attendance marked successfully!', 'success');
+        }
+
+        function processPayroll() {
+            showNotification('Payroll processing initiated...', 'info');
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                showNotification('Logging out...', 'info');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date for attendance filter
+            const today = new Date().toISOString().split('T')[0];
+            const attendanceDateInput = document.getElementById('attendanceDate');
+            if (attendanceDateInput) {
+                attendanceDateInput.value = today;
+            }
+
+            // Initialize dashboard charts
+            initDashboardCharts();
+            
+            // Close modals when clicking outside
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('fixed') && e.target.classList.contains('inset-0')) {
+                    const modalId = e.target.id;
+                    if (modalId.includes('Modal')) {
+                        closeModal(modalId);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

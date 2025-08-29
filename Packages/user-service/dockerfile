@@ -1,0 +1,40 @@
+# Dockerfile
+FROM node:20.11.1-alpine
+
+# create app directory
+WORKDIR /app
+
+# copy package.json and package-lock.json
+COPY package*.json ./
+# copy the rest of the source code
+COPY .env ./
+COPY index.js ./
+COPY index-Copy.mjs ./
+COPY prisma ./prisma/
+COPY prisma/schema.prisma ./prisma/
+
+
+# install dependencies
+RUN npm install
+RUN npm install -g prisma
+RUN npm install -g @prisma/client  
+RUN npm install express
+RUN npm install cors
+RUN npm install dotenv
+# install prisma client
+# copy prisma schema
+# install additional dependencies
+RUN npm install @prisma/client
+
+#RUN npx prisma init
+# expose the port the app runs on
+EXPOSE 3000
+# set environment variables
+ENV PORT=3000
+ENV DATABASE_URL="postgresql://hrms:hrms9999@localhost:5433/hrms"
+
+# copy prisma schema
+RUN npx prisma generate
+
+# start the service
+CMD ["node", "index-Copy.mjs"]

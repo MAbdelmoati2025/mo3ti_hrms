@@ -1,0 +1,148 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+
+  id                    Int                    @id @default(autoincrement())
+  email                 String                 @unique
+  password              String
+  role                  String
+  infinityCode          Int?                   @unique @map("Infinity Code")
+  created_at            DateTime               @default(now())
+  updated_at            DateTime               @updatedAt
+  last_login            DateTime?
+  login_count           Int                    @default(0)
+  employee              Employee?              @relation(fields: [infinityCode], references: [infinityCode])
+
+  @@map("users")
+}
+
+model Employee {
+
+  id                         Int       @id @default(autoincrement())
+  sr                         String?   @map("SR.")
+  clientName                 String?   @map("Client Name")
+  clientCode                 Int?      @map("Client Code")
+  infinityCode               Int?      @unique @map("Infinity Code")
+  arabicName                 String?   @map("Arabic Name")
+  idRegion                   String?   @map("ID Region")
+  employeeType               String?   @map("Employee Type")
+  location                   String?   @map("Location")
+  nationalId                 String?   @map("National ID")
+  dob                        DateTime? @map("DOB")
+  age                        Int?      @map("Age")
+  gender                     String?   @map("Gender")
+  phoneNumber                String?   @map("Phone number")
+  emergencyPhoneNumber       String?   @map("Emergency Phone Number")
+  hiringDate                 DateTime? @map("Hiring Date")
+  resignedDate               DateTime? @map("Resigned Date")
+  resignReasons              String?   @map("Resign Reasons")
+  beRegularDate              DateTime? @map("Be-Regular Date")
+  toBeRegular                Boolean?  @map("To Be Regular Or Not")
+  workingAgeYears            Int?      @map("working age(year)")
+  workingAgeMonths           Int?      @map("working age(month)")
+  periodForBeingRegular      String?   @map("Period  for being regular")
+  laborMode                  String?   @map("labor mode")
+  contractCompany            String?   @map("Contract Company")
+  contractDate               DateTime? @map("Contract Date")
+  termOfContract             String?   @map("Term of contract")
+  contractExpiration         DateTime? @map("Contract Expiration")
+  insuredBeginningDate       DateTime? @map("beginning date for the insured")
+  insuranceStatus            String?   @map("Insurance Status")
+  monthsForInsurance         Int?      @map("months for insurance")
+  insuranceNumber            String?   @map("Insurance Number")
+  insuranceSalary            Float?    @map("Insurance Salary")
+  email                      String?   @unique @map("Email")
+  address                    String?   @map("Address")
+  city                       String?   @map("City")
+  country                    String?   @map("Country")
+  religion                   String?   @map("Religion")
+  maritalStatus              String?   @map("Marital Status")
+  nationality                String?   @map("Nationality")
+  graduateInstitution        String?   @map("Graduate institutions and universities")
+  major                      String?   @map("Major")
+  graduationYear             Int?      @map("Graduation year")
+  idCopy                     Boolean?  @map("ID Copy")
+  gradCertificateOriginal    Boolean?  @map("original copy of Graduation certificate")
+  birthCertificateCopy       Boolean?  @map("Original and copy of birth certificate")
+  militaryServiceCertificate Boolean?  @map("Original military service certificate")
+  laborLetterOriginal        Boolean?  @map("Original labor letter")
+  noCrimeCertificate         Boolean?  @map("No crime certificate")
+  photosCount                Int?      @map("6 Photos")
+  uniformSize                String?   @map("uniform size")
+  formNo6Original            Boolean?  @map("original copy of Form No.6")
+  medicalCheckForm111        Boolean?  @map("Medical Check Form111")
+  didMedicalCheck            Boolean?  @map("Did Medical Check or Not")
+  medicalReportOriginal      Boolean?  @map("Original copy of medical examination report")
+  lawyerCertificateCopy      Boolean?  @map("Copy of lawyer's certificate")
+  driversLicenseCopy         Boolean?  @map("Copy of driver's license")
+  testEngineerCertificate    Boolean?  @map("Copy of Test engineer's certificate")
+  accountantCertificate      Boolean?  @map("Copy of accountant certificate")
+  militaryStatus             String?   @map("Militry Status")
+  healthCertificateOB        Boolean?  @map("Health Certificate For Office Boys")
+  healthCertExpiryDate       DateTime? @map("Health Certificate Expiry Date")
+  healthCertStillValid       Boolean?  @map("Health Certificate Still Available or not")
+  drivingLicenseDegree       String?   @map("Drive license Degree")
+  drivingLicenseExpiry       DateTime? @map("Driving License Expiry date")
+  drivingLicenseStillValid   Boolean?  @map("Drive.License Still Available")
+  lastContractDate           DateTime? @map("Date of last contract")
+  lastContractTerm           String?   @map("Term of last contract")
+  lastContractExpiration     DateTime? @map("Expiration of last contract")
+  medicalInsuranceStage      String?   @map("Medical Insurance Stage")
+  delivered                  Boolean?  @map("Delivered")
+  medicalNumber              String?   @map("Medical Number")
+  netSalary                  Float?    @map("Net Salary")
+  employeeState              String?   @map("Employee state")
+  users                      User?     @relation
+  created_at                 DateTime? @default(now())
+  updated_at                 DateTime? @updatedAt
+
+  @@map("employees")
+}
+
+model AccessControllerEvent {
+  id               Int      @id @default(autoincrement())
+  ipAddress        String?
+  portNo           Int?
+  protocol         String?
+  macAddress       String?
+  channelID        Int?
+  dateTime         DateTime?
+  activePostCount  Int?
+  eventType        String?
+  eventState       String?
+  eventDescription String?
+
+  // Nested AccessControllerEvent fields
+  deviceName          String?
+  majorEventType      Int?
+  subEventType        Int?
+  name                String?
+  cardReaderKind      Int?
+  cardReaderNo        Int?
+  verifyNo            Int?
+  employeeNoString    Int? 
+  serialNo            Int?
+  userType            String?
+  currentVerifyMode   String?
+  frontSerialNo       Int?
+  attendanceStatus    String?
+  label               String?
+  statusValue         Int?
+  mask                String?
+  purePwdVerifyEnable Boolean?
+  @@unique([employeeNoString, dateTime]) // 👈 Composite unique index
+  // Relation to User (optional: if this event is tied to a user via infinityCode)
+}
